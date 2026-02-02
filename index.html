@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DailySpender - Correção da Média</title>
+<style>
+:root {
+    --bg-color: #f8f9fa;
+    --text-color: #212529;
+    --input-bg: #ffffff;
+    --button-bg: #007bff;
+    --button-text: #ffffff;
+    --delete-bg: #dc3545;
+    --item-bg: #ffffff;
+    --item-border: #dee2e6;
+    --success-color: #28a745;
+    --warning-color: #ffc107;
+    --export-color: #6f42c1;
+    --average-color: #17a2b8;
+}
+[data-theme="dark"] {
+    --bg-color: #121212;
+    --text-color: #e9ecef;
+    --input-bg: #1e1e1e;
+    --button-bg: #0d6efd;
+    --button-text: #ffffff;
+    --delete-bg: #bb2d3b;
+    --item-bg: #2d2d2d;
+    --item-border: #495057;
+    --success-color: #198754;
+    --warning-color: #ffca2c;
+    --export-color: #8a63d2;
+    --average-color: #138496;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    margin: 0;
+    padding: 15px;
+    transition: all 0.3s ease;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0;
+}
+
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: var(--button-bg);
+    border-radius: 12px;
+    color: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.theme-toggle {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+}
+
+/* Input Section */
+.input-section {
+    background: var(--input-bg);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.input-field {
+    background: var(--bg-color);
+    color: var(--text-color);
+    border: 2px solid var(--item-border);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 16px;
+    transition: border-color 0.3s;
+    width: 100%;
+}
+
+.input-field:focus {
+    outline: none;
+    border-color: var(--button-bg);
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+}
+
+.quantity-input {
+    width: 100px;
+    min-width: 100px;
+    text-align: center;
+}
+
+.input-row {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+}
+
+.input-row .input-field:first-child {
+    flex: 1;
+}
+
+.add-btn {
+    background: var(--success-color);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.3s;
+    width: 100%;
+}
+
+/* Items List */
+.items-section {
+    background: var(--input-bg);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+
+.section-title {
+    color: var(--button-bg);
+    margin-top: 0;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.2rem;
+}
+
+.items-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.item-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 15px;
+    margin-bottom: 12px;
+    background: var(--item-bg);
+    border: 2px solid var(--item-border);
+    border-radius: 10px;
+    transition: all 0.3s;
+}
+
+.item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.item-name {
+    font-weight: 600;
+    font-size: 16px;
+    flex: 1;
+}
+
+.item-quantity {
+    background: var(--average-color);
+    color: white;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 5px;
+}
+
+.item-price {
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--success-color);
+    white-space: nowrap;
+}
+
+.item-subtotal {
+    font-size: 14px;
+    color: #6c757d;
+    margin-top: 2px;
+}
+
+.item-date {
+    font-size: 13px;
+    color: #6c757d;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.item-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.delete-btn {
+    background: var(--delete-bg);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #6c757d;
+}
+
+.empty-state i {
+    font-size: 48px;
+    margin-bottom: 15px;
+    opacity: 0.5;
+}
+
+/* Summary Section */
+.summary-section {
+    background: var(--input-bg);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    margin-bottom: 80px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: var(--bg-color);
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    border: 2px solid var(--item-border);
+}
+
+.stat-card.average {
+    border-color: var(--average-color);
+    background: rgba(23, 162, 184, 0.1);
+}
+
+.stat-value {
+    display: block;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 8px 0;
+}
+
+.stat-value.daily {
+    color: var(--success-color);
+}
+
+.stat-value.monthly {
+    color: var(--button-bg);
+}
+
+.stat-value.yearly {
+    color: var(--export-color);
+}
+
+.stat-value.average {
+    color: var(--average-color);
+}
+
+.stat-label {
+    font-size: 12px;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-explanation {
+    font-size: 11px;
+    color: #6c757d;
+    margin-top: 5px;
+    font-style: italic;
+}
+
+/* Floating Actions */
+.floating-actions {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    gap: 15px;
+    z-index: 1000;
+}
+
+.action-btn {
+    flex: 1;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.clear-btn {
+    background: var(--warning-color);
+    color: #212529;
+    width: 100%;
+}
+
+/* Explanation Modal */
+.explanation-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 2000;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.modal-content {
+    background: var(--input-bg);
+    padding: 25px;
+    border-radius: 15px;
+    max-width: 500px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.modal-title {
+    color: var(--button-bg);
+    margin-top: 0;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.explanation-list {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+}
+
+.explanation-list li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--item-border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.explanation-list li i {
+    color: var(--success-color);
+}
+
+.close-modal {
+    background: var(--button-bg);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.help-btn {
+    position: fixed;
+    bottom: 90px;
+    right: 20px;
+    background: var(--average-color);
+    color: white;
+    border: none;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+}
+
+@media (min-width: 768px) {
+    .container {
+        max-width: 600px;
+        padding: 20px;
+    }
+    
+    .input-group {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+    
+    .input-row {
+        flex: 1;
+        min-width: 300px;
+    }
+    
+    .add-btn {
+        width: auto;
+        min-width: 120px;
+    }
+    
+    .floating-actions {
+        position: relative;
+        bottom: auto;
+        left: auto;
+        right: auto;
+        margin-top: 30px;
+        max-width: 300px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    .summary-section {
+        margin-bottom: 30px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+</style>
+</head>
+<body data-theme="light">
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h1>📊 DailySpender</h1>
+        <button class="theme-toggle" id="themeBtn">
+            <i class="fas fa-moon"></i> Tema
+        </button>
+    </div>
+
+    <!-- Input Section -->
+    <div class="input-section">
+        <div class="input-group">
+            <div class="input-row">
+                <input type="text" class="input-field" id="itemName" 
+                       placeholder="O que você comprou?" maxlength="100">
+                <input type="number" class="input-field quantity-input" id="itemQuantity" 
+                       placeholder="Qtd" min="1" value="1" step="1">
+            </div>
+            <input type="number" class="input-field" id="itemPrice" 
+                   placeholder="R$ Preço unitário" min="0" step="0.01">
+            <button class="add-btn" id="addBtn">
+                <i class="fas fa-plus"></i> Adicionar
+            </button>
+        </div>
+    </div>
+
+    <!-- Items List -->
+    <div class="items-section">
+        <h2 class="section-title">
+            <i class="fas fa-shopping-cart"></i> Suas Compras
+            <span style="font-size: 14px; color: #6c757d; margin-left: auto;">
+                <span id="totalCount">0</span> itens
+            </span>
+        </h2>
+        
+        <ul class="items-list" id="itemList">
+            <!-- Itens serão carregados aqui -->
+        </ul>
+    </div>
+
+    <!-- Summary Section -->
+    <div class="summary-section">
+        <h2 class="section-title">
+            <i class="fas fa-chart-bar"></i> Estatísticas
+        </h2>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-label">Hoje</span>
+                <span class="stat-value daily" id="dailyTotal">R$ 0,00</span>
+                <div class="stat-explanation" id="todayExplanation">
+                    Gastos de hoje
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <span class="stat-label">Este Mês</span>
+                <span class="stat-value monthly" id="monthlyTotal">R$ 0,00</span>
+                <div class="stat-explanation" id="monthExplanation">
+                    Gastos do mês
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <span class="stat-label">Este Ano</span>
+                <span class="stat-value yearly" id="yearlyTotal">R$ 0,00</span>
+                <div class="stat-explanation" id="yearExplanation">
+                    Gastos do ano
+                </div>
+            </div>
+            
+            <div class="stat-card average">
+                <span class="stat-label">Média por Dia</span>
+                <span class="stat-value average" id="dailyAverage">R$ 0,00</span>
+                <div class="stat-explanation" id="averageExplanation">
+                    Dias com gastos: <span id="daysCount">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Floating Action Buttons -->
+<div class="floating-actions">
+    <button class="action-btn clear-btn" id="clearBtn">
+        <i class="fas fa-trash-alt"></i> Limpar Tudo
+    </button>
+</div>
+
+<!-- Help Button -->
+<button class="help-btn" id="helpBtn" title="Explicação das Estatísticas">
+    <i class="fas fa-question"></i>
+</button>
+
+<!-- Explanation Modal -->
+<div class="explanation-modal" id="explanationModal">
+    <div class="modal-content">
+        <h2 class="modal-title">
+            <i class="fas fa-info-circle"></i> Entenda Suas Estatísticas
+        </h2>
+        
+        <h3>📊 Média por Dia - Como Funciona?</h3>
+        <p>A <strong>Média por Dia</strong> não é simplesmente o total do mês dividido por 30 dias.</p>
+        
+        <ul class="explanation-list">
+            <li>
+                <i class="fas fa-calculator"></i>
+                <div>
+                    <strong>Fórmula:</strong><br>
+                    Total do Mês ÷ Dias com Gastos
+                </div>
+            </li>
+            <li>
+                <i class="fas fa-calendar-day"></i>
+                <div>
+                    <strong>Exemplo:</strong><br>
+                    Se você gastou R$ 300 em 6 dias diferentes:<br>
+                    R$ 300 ÷ 6 = R$ 50 de média por dia
+                </div>
+            </li>
+            <li>
+                <i class="fas fa-lightbulb"></i>
+                <div>
+                    <strong>Para que serve?</strong><br>
+                    Mostra seu padrão real de gastos nos dias em que você realmente compra algo
+                </div>
+            </li>
+        </ul>
+        
+        <h3>🎯 Comparação de Exemplos:</h3>
+        <div style="background: rgba(0,0,0,0.05); padding: 15px; border-radius: 8px; margin: 15px 0;">
+            <p><strong>Cenário 1:</strong> Gaste R$ 100 todos os dias → Média: R$ 100</p>
+            <p><strong>Cenário 2:</strong> Gaste R$ 500 em um único dia → Média: R$ 500</p>
+            <p><strong>Cenário 3:</strong> Gaste R$ 300 em 10 dias diferentes → Média: R$ 30</p>
+        </div>
+        
+        <button class="close-modal" id="closeModal">Entendi!</button>
+    </div>
+</div>
+
+<!-- Font Awesome -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+<script>
+class DailySpenderWithAverage {
+    constructor() {
+        this.STORAGE_KEY = 'dailySpenderData';
+        this.THEME_KEY = 'dailySpenderTheme';
+        
+        this.items = [];
+        this.currentDate = new Date();
+        this.currentMonth = this.currentDate.getMonth() + 1;
+        this.currentYear = this.currentDate.getFullYear();
+        
+        this.init();
+    }
+    
+    init() {
+        this.loadData();
+        this.setupElements();
+        this.setupEventListeners();
+        this.render();
+        this.setupAutoSave();
+    }
+    
+    loadData() {
+        try {
+            const saved = localStorage.getItem(this.STORAGE_KEY);
+            if (saved) {
+                const data = JSON.parse(saved) || [];
+                // Backward compatibility: se não tiver quantidade, define como 1
+                this.items = data.map(item => {
+                    if (item.quantity === undefined) {
+                        item.quantity = 1;
+                    }
+                    return item;
+                });
+            }
+            
+            const theme = localStorage.getItem(this.THEME_KEY) || 'light';
+            document.body.setAttribute('data-theme', theme);
+            
+        } catch (error) {
+            console.error('Erro ao carregar:', error);
+        }
+    }
+    
+    saveData() {
+        try {
+            localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.items));
+        } catch (error) {
+            console.error('Erro ao salvar:', error);
+        }
+    }
+    
+    setupAutoSave() {
+        this.saveTimeout = null;
+        this.triggerSave = () => {
+            if (this.saveTimeout) clearTimeout(this.saveTimeout);
+            this.saveTimeout = setTimeout(() => this.saveData(), 1000);
+        };
+    }
+    
+    // ==================== CÁLCULOS ====================
+    
+    calculateDailyTotal() {
+        let total = 0;
+        this.items.forEach(item => {
+            if (item.date.day === this.currentDate.getDate() &&
+                item.date.month === this.currentMonth &&
+                item.date.year === this.currentYear) {
+                total += (item.price * item.quantity);
+            }
+        });
+        return total;
+    }
+    
+    calculateMonthlyTotal() {
+        let total = 0;
+        this.items.forEach(item => {
+            if (item.date.month === this.currentMonth &&
+                item.date.year === this.currentYear) {
+                total += (item.price * item.quantity);
+            }
+        });
+        return total;
+    }
+    
+    calculateYearlyTotal() {
+        let total = 0;
+        this.items.forEach(item => {
+            if (item.date.year === this.currentYear) {
+                total += (item.price * item.quantity);
+            }
+        });
+        return total;
+    }
+    
+    calculateDailyAverage() {
+        const daysWithSpending = new Set();
+        let monthlyTotal = 0;
+        
+        this.items.forEach(item => {
+            if (item.date.month === this.currentMonth &&
+                item.date.year === this.currentYear) {
+                monthlyTotal += (item.price * item.quantity);
+                daysWithSpending.add(item.date.day);
+            }
+        });
+        
+        const daysCount = daysWithSpending.size;
+        
+        const daysCountEl = document.getElementById('daysCount');
+        if (daysCountEl) {
+            daysCountEl.textContent = daysCount;
+        }
+        
+        if (daysCount > 0) {
+            return {
+                average: monthlyTotal / daysCount,
+                daysCount: daysCount,
+                monthlyTotal: monthlyTotal
+            };
+        }
+        
+        return {
+            average: 0,
+            daysCount: 0,
+            monthlyTotal: 0
+        };
+    }
+    
+    formatCurrency(value) {
+        return new Intl.NumberFormat('pt-BR', {
+            style: 'currency',
+            currency: 'BRL'
+        }).format(value);
+    }
+    
+    // ==================== MANIPULAÇÃO DE DADOS ====================
+    
+    addItem(name, price, quantity) {
+        if (!name || !price || price <= 0 || !quantity || quantity <= 0) {
+            alert('Por favor, preencha nome, preço e quantidade válidos!');
+            return false;
+        }
+        
+        const newItem = {
+            id: Date.now(),
+            name: name.trim(),
+            price: parseFloat(price),
+            quantity: parseInt(quantity),
+            date: {
+                day: this.currentDate.getDate(),
+                month: this.currentMonth,
+                year: this.currentYear,
+                timestamp: Date.now()
+            }
+        };
+        
+        this.items.unshift(newItem);
+        this.triggerSave();
+        this.render();
+        return true;
+    }
+    
+    deleteItem(itemId) {
+        this.items = this.items.filter(item => item.id !== itemId);
+        this.triggerSave();
+        this.render();
+    }
+    
+    clearAllItems() {
+        if (this.items.length === 0) {
+            alert('Não há itens para limpar!');
+            return false;
+        }
+        
+        if (confirm('Tem certeza que deseja apagar TODAS as compras?\nEsta ação não pode ser desfeita!')) {
+            this.items = [];
+            this.triggerSave();
+            this.render();
+            alert('Todas as compras foram removidas!');
+            return true;
+        }
+        return false;
+    }
+    
+    // ==================== RENDER ====================
+    
+    render() {
+        this.renderItems();
+        this.renderStats();
+        this.updateExplanations();
+    }
+    
+    renderItems() {
+        const container = document.getElementById('itemList');
+        const countEl = document.getElementById('totalCount');
+        
+        if (!container || !countEl) return;
+        
+        // Conta o número total de itens (considerando quantidade)
+        let totalItems = 0;
+        this.items.forEach(item => {
+            totalItems += item.quantity;
+        });
+        countEl.textContent = totalItems.toString();
+        
+        if (this.items.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-shopping-basket"></i>
+                    <h3>Nenhuma compra registrada</h3>
+                    <p>Adicione sua primeira compra para começar!</p>
+                </div>
+            `;
+            return;
+        }
+        
+        container.innerHTML = this.items.map(item => {
+            const subtotal = item.price * item.quantity;
+            return `
+            <li class="item-card">
+                <div class="item-header">
+                    <div class="item-name">
+                        ${this.escapeHTML(item.name)}
+                        <span class="item-quantity">${item.quantity}x</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="item-price">${this.formatCurrency(subtotal)}</div>
+                        <div class="item-subtotal">
+                            ${item.quantity > 1 ? `${item.quantity} × ${this.formatCurrency(item.price)}` : ''}
+                        </div>
+                    </div>
+                </div>
+                <div class="item-date">
+                    <i class="far fa-calendar"></i> 
+                    ${item.date.day.toString().padStart(2,'0')}/${item.date.month.toString().padStart(2,'0')}/${item.date.year}
+                </div>
+                <div class="item-actions">
+                    <button class="delete-btn" onclick="app.deleteItem(${item.id})">
+                        <i class="fas fa-trash"></i> Excluir
+                    </button>
+                </div>
+            </li>
+            `;
+        }).join('');
+    }
+    
+    renderStats() {
+        const dailyTotal = this.calculateDailyTotal();
+        const monthlyTotal = this.calculateMonthlyTotal();
+        const yearlyTotal = this.calculateYearlyTotal();
+        const averageData = this.calculateDailyAverage();
+        
+        document.getElementById('dailyTotal').textContent = this.formatCurrency(dailyTotal);
+        document.getElementById('monthlyTotal').textContent = this.formatCurrency(monthlyTotal);
+        document.getElementById('yearlyTotal').textContent = this.formatCurrency(yearlyTotal);
+        document.getElementById('dailyAverage').textContent = this.formatCurrency(averageData.average);
+    }
+    
+    updateExplanations() {
+        const averageData = this.calculateDailyAverage();
+        
+        // Conta itens únicos (linhas) para hoje, mês e ano
+        const todayItemsCount = this.items.filter(item => 
+            item.date.day === this.currentDate.getDate() &&
+            item.date.month === this.currentMonth &&
+            item.date.year === this.currentYear
+        ).length;
+        
+        const monthItemsCount = this.items.filter(item => 
+            item.date.month === this.currentMonth &&
+            item.date.year === this.currentYear
+        ).length;
+        
+        const yearItemsCount = this.items.filter(item => 
+            item.date.year === this.currentYear
+        ).length;
+        
+        document.getElementById('todayExplanation').innerHTML = `
+            ${todayItemsCount} item${todayItemsCount !== 1 ? 'ns' : ''} hoje
+        `;
+        
+        document.getElementById('monthExplanation').innerHTML = `
+            ${monthItemsCount} item${monthItemsCount !== 1 ? 'ns' : ''} este mês
+        `;
+        
+        document.getElementById('yearExplanation').innerHTML = `
+            ${yearItemsCount} item${yearItemsCount !== 1 ? 'ns' : ''} este ano
+        `;
+        
+        if (averageData.daysCount > 0) {
+            document.getElementById('averageExplanation').innerHTML = `
+                Dias com gastos: <strong>${averageData.daysCount}</strong><br>
+                R$ ${averageData.monthlyTotal.toFixed(2)} ÷ ${averageData.daysCount} = 
+            `;
+        }
+    }
+    
+    // ==================== SETUP ====================
+    
+    setupElements() {
+        this.elements = {
+            itemName: document.getElementById('itemName'),
+            itemPrice: document.getElementById('itemPrice'),
+            itemQuantity: document.getElementById('itemQuantity'),
+            addBtn: document.getElementById('addBtn'),
+            themeBtn: document.getElementById('themeBtn'),
+            clearBtn: document.getElementById('clearBtn'),
+            helpBtn: document.getElementById('helpBtn'),
+            closeModal: document.getElementById('closeModal'),
+            explanationModal: document.getElementById('explanationModal')
+        };
+    }
+    
+    setupEventListeners() {
+        // Adicionar
+        this.elements.addBtn.addEventListener('click', () => {
+            const name = this.elements.itemName.value;
+            const price = this.elements.itemPrice.value;
+            const quantity = this.elements.itemQuantity.value;
+            
+            if (this.addItem(name, price, quantity)) {
+                this.elements.itemName.value = '';
+                this.elements.itemPrice.value = '';
+                this.elements.itemQuantity.value = '1';
+                this.elements.itemName.focus();
+            }
+        });
+        
+        // Enter para adicionar
+        this.elements.itemPrice.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                this.elements.addBtn.click();
+            }
+        });
+        
+        // Tema
+        this.elements.themeBtn.addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            document.body.setAttribute('data-theme', newTheme);
+            localStorage.setItem(this.THEME_KEY, newTheme);
+            
+            const icon = newTheme === 'dark' ? 'fa-sun' : 'fa-moon';
+            const text = newTheme === 'dark' ? 'Claro' : 'Escuro';
+            
+            this.elements.themeBtn.innerHTML = `<i class="fas ${icon}"></i> ${text}`;
+        });
+        
+        // Limpar
+        this.elements.clearBtn.addEventListener('click', () => {
+            this.clearAllItems();
+        });
+        
+        // Ajuda
+        this.elements.helpBtn.addEventListener('click', () => {
+            this.elements.explanationModal.style.display = 'flex';
+        });
+        
+        // Fechar modal
+        this.elements.closeModal.addEventListener('click', () => {
+            this.elements.explanationModal.style.display = 'none';
+        });
+        
+        // Fechar modal clicando fora
+        this.elements.explanationModal.addEventListener('click', (e) => {
+            if (e.target === this.elements.explanationModal) {
+                this.elements.explanationModal.style.display = 'none';
+            }
+        });
+    }
+    
+    escapeHTML(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+}
+
+// Inicialização
+let app;
+
+document.addEventListener('DOMContentLoaded', () => {
+    app = new DailySpenderWithAverage();
+    window.app = app;
+    
+    // Atualiza estatísticas periodicamente
+    setInterval(() => {
+        app.renderStats();
+    }, 30000);
+});
+</script>
+</body>
+</html>
